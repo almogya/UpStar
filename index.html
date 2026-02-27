@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UpStar – Hotel Review Analysis System</title>
+  <style>
+    :root {
+      --primary: #f4f6fb;
+      --accent: #d0425f;
+      --accent2: #2a5298;
+      --gold: #e08c00;
+      --text: #1a1f36;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --card2: #eef2fb;
+      --green: #16a34a;
+      --border: rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; letter-spacing: 0.5px; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(208,66,95,0.08) 0%, transparent 70%),
+                  radial-gradient(ellipse at 80% 80%, rgba(42,82,152,0.1) 0%, transparent 60%),
+                  linear-gradient(180deg, #eef2fb 0%, #f4f6fb 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.4);
+      color: var(--accent);
+      font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 20px; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800; line-height: 1.15;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #1a1f36 0%, #2a5298 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--muted); max-width: 680px;
+      margin: 0 auto 40px;
+    }
+    .hero-cta {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn {
+      padding: 14px 32px; border-radius: 8px; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none;
+    }
+    .btn-primary:hover { background: #c73652; transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--accent2);
+      border: 1px solid rgba(42,82,152,0.35);
+    }
+    .btn-outline:hover { border-color: var(--accent2); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 48px; margin-top: 72px; justify-content: center; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-number { font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 0.82rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 40px; max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.78rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--accent); font-weight: 600; margin-bottom: 12px;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800; margin-bottom: 16px;
+    }
+    .section-sub { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin-bottom: 60px; }
+
+    /* ── PIPELINE ── */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .pipeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px;
+      position: relative; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .pipeline-card:hover { transform: translateY(-4px); border-color: rgba(208,66,95,0.3); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+    .pipeline-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .stage-num {
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent); font-weight: 700; margin-bottom: 8px;
+    }
+    .pipeline-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+    .pipeline-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+    .tech-tag {
+      display: inline-block; margin-top: 14px;
+      background: rgba(233,69,96,0.12); border: 1px solid rgba(233,69,96,0.25);
+      color: var(--accent); font-size: 0.74rem; padding: 3px 10px; border-radius: 4px;
+    }
+
+    /* ── DECISIONS ── */
+    .decisions-list { display: flex; flex-direction: column; gap: 24px; }
+    .decision-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 32px 36px;
+      display: grid; grid-template-columns: 56px 1fr; gap: 24px; align-items: start;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .decision-card:hover { border-color: rgba(224,140,0,0.35); box-shadow: 0 8px 28px rgba(0,0,0,0.09); }
+    .decision-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      background: rgba(245,166,35,0.12); border: 1px solid rgba(245,166,35,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .decision-body h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .decision-body p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .decision-outcome {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.25);
+      color: var(--green); font-size: 0.8rem; padding: 4px 12px; border-radius: 6px;
+    }
+
+    /* ── COMPARISON TABLE ── */
+    .comp-wrap { overflow-x: auto; margin-top: 40px; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 0.88rem;
+    }
+    thead tr { background: rgba(208,66,95,0.06); }
+    th {
+      text-align: left; padding: 14px 20px;
+      color: var(--accent); font-weight: 700;
+      border-bottom: 2px solid rgba(233,69,96,0.2);
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge-good {
+      background: rgba(46,204,113,0.12);
+      color: var(--green); padding: 2px 10px; border-radius: 4px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-bad {
+      background: rgba(233,69,96,0.1);
+      color: var(--accent); padding: 2px 10px; border-radius: 4px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-mid {
+      background: rgba(245,166,35,0.1);
+      color: var(--gold); padding: 2px 10px; border-radius: 4px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+
+    /* ── BUDGET ── */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px; margin-top: 10px;
+    }
+    .budget-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 26px; text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      transition: transform .2s;
+    }
+    .budget-card:hover { transform: translateY(-4px); }
+    .budget-amount {
+      font-size: 1.5rem; font-weight: 800; color: var(--gold); margin-bottom: 4px;
+    }
+    .budget-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .budget-note { font-size: 0.78rem; color: rgba(255,255,255,0.35); }
+
+    /* ── TECH STACK ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px; margin-top: 10px;
+    }
+    .stack-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .stack-item:hover { border-color: rgba(42,82,152,0.3); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+    .stack-logo { font-size: 2rem; margin-bottom: 8px; }
+    .stack-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .stack-role { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── TIMELINE ── */
+    .timeline {
+      position: relative; padding-left: 32px;
+      border-left: 2px solid var(--border);
+    }
+    .timeline-item {
+      position: relative; padding-bottom: 36px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute; left: -40px; top: 4px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--primary);
+    }
+    .timeline-date {
+      font-size: 0.78rem; color: var(--accent); font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .timeline-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .timeline-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      background: linear-gradient(135deg, #eef2fb 0%, #dde6f5 100%);
+      border: 1px solid rgba(42,82,152,0.15); border-radius: 20px;
+      padding: 72px 60px; text-align: center;
+      margin: 0 40px 100px;
+      box-shadow: 0 4px 24px rgba(42,82,152,0.08);
+    }
+    .cta-section h2 { margin-bottom: 16px; }
+    .cta-section p { color: var(--muted); max-width: 540px; margin: 0 auto 36px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--muted); font-size: 0.82rem;
+      background: #ffffff;
+    }
+    .footer-logo { color: var(--accent); font-weight: 700; letter-spacing: 2px; }
+
+    /* ── DIVIDER ── */
+    .full-divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 0 40px;
+    }
+
+    /* ── DATA FLOW ── */
+    .dataflow-wrapper {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+    .dataflow {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      min-width: 1100px;
+      position: relative;
+    }
+    .df-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+    .df-node {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      width: 130px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      position: relative;
+      transition: transform .2s, box-shadow .2s;
+      cursor: default;
+    }
+    .df-node:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.11); }
+    .df-node-icon { font-size: 1.6rem; margin-bottom: 6px; }
+    .df-node-title { font-size: 0.78rem; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+    .df-node-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.3; }
+    .df-node.accent-red { border-color: rgba(208,66,95,0.35); background: #fff5f7; }
+    .df-node.accent-blue { border-color: rgba(42,82,152,0.3); background: #f0f4ff; }
+    .df-node.accent-gold { border-color: rgba(224,140,0,0.35); background: #fffbf0; }
+    .df-node.accent-green { border-color: rgba(22,163,74,0.3); background: #f0fdf4; }
+    .df-node.accent-purple { border-color: rgba(124,58,237,0.3); background: #faf5ff; }
+
+    .df-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 38px;
+      color: var(--muted);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      width: 32px;
+    }
+    .df-arrow svg { width: 22px; height: 22px; }
+
+    .df-stage-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      height: 18px;
+    }
+
+    .df-sub-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .df-sub-group .df-node { width: 120px; }
+
+    .df-bracket {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .df-bracket-nodes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .df-bracket-line {
+      width: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      align-self: stretch;
+    }
+
+    .df-db-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .df-db-badge {
+      background: #f0f4ff;
+      border: 1.5px solid rgba(42,82,152,0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .df-section-bg {
+      background: #f8faff;
+      border: 1px solid rgba(42,82,152,0.08);
+      border-radius: 20px;
+      padding: 36px 32px 28px;
+      margin-bottom: 40px;
+    }
+
+    .df-layer-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .df-layer-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(42,82,152,0.12);
+    }
+
+    .df-full-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .df-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .df-row-nodes {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex: 1;
+    }
+    .df-v-arrow {
+      display: flex;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin: 2px 0;
+    }
+    .df-node-sm {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+      flex: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .df-node-sm:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+    .df-node-sm .df-node-icon { font-size: 1.3rem; margin-bottom: 4px; }
+    .df-node-sm .df-node-title { font-size: 0.74rem; }
+    .df-node-sm .df-node-sub { font-size: 0.65rem; }
+    .df-node-sm.accent-red { border-color: rgba(208,66,95,0.35); background: #fff5f7; }
+    .df-node-sm.accent-blue { border-color: rgba(42,82,152,0.3); background: #f0f4ff; }
+    .df-node-sm.accent-gold { border-color: rgba(224,140,0,0.35); background: #fffbf0; }
+    .df-node-sm.accent-green { border-color: rgba(22,163,74,0.3); background: #f0fdf4; }
+    .df-node-sm.accent-purple { border-color: rgba(124,58,237,0.3); background: #faf5ff; }
+    .df-h-arrow {
+      flex-shrink: 0;
+      width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+    }
+    .df-multi-nodes {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+    }
+    .df-legend {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .df-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .df-legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links { display: none; }
+      section { padding: 72px 20px; }
+      .decision-card { grid-template-columns: 1fr; }
+      .cta-section { padding: 48px 24px; margin: 0 20px 60px; }
+      footer { flex-direction: column; gap: 10px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">UPSTAR</span>
+  <ul class="nav-links">
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#dataflow">Data Flow</a></li>
+    <li><a href="#decisions">Architecture</a></li>
+    <li><a href="#comparisons">Comparisons</a></li>
+    <li><a href="#budget">Budget</a></li>
+    <li><a href="#stack">Tech Stack</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">Architectural Blueprint · April 2026</div>
+  <h1>Automated Hotel Review<br/>Analysis System</h1>
+  <p>A fully automated, AI-powered backend pipeline that transforms raw Booking.com guest reviews into root-cause operational directives — built for scale, accuracy, and strict budget discipline.</p>
+  <div class="hero-cta">
+    <a href="#pipeline" class="btn btn-primary">Explore the Pipeline</a>
+    <a href="#decisions" class="btn btn-outline">Architecture Decisions</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-number">7</div><div class="stat-label">Pipeline Stages</div></div>
+    <div class="stat"><div class="stat-number">4</div><div class="stat-label">LLM Models in Consensus</div></div>
+    <div class="stat"><div class="stat-number">28×</div><div class="stat-label">Lower Latency vs Pinecone</div></div>
+    <div class="stat"><div class="stat-number">50%</div><div class="stat-label">AI Cost Reduction via Caching</div></div>
+  </div>
+</div>
+
+<hr class="full-divider"/>
+
+<!-- DATA FLOW -->
+<section id="dataflow">
+  <div class="section-label">Architecture Implementation</div>
+  <h2>End-to-End Data Flow</h2>
+  <p class="section-sub">How raw Booking.com reviews travel through the system — from internet scrape to hotel manager's dashboard.</p>
+
+  <!-- LAYER 1: INGESTION -->
+  <div class="df-section-bg">
+    <div class="df-layer-title">Layer 1 — Data Ingestion</div>
+    <div class="df-row">
+      <div class="df-row-nodes">
+        <div class="df-node-sm accent-blue">
+          <div class="df-node-icon">🌐</div>
+          <div class="df-node-title">Booking.com</div>
+          <div class="df-node-sub">Public reviews source</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-blue">
+          <div class="df-node-icon">🕷️</div>
+          <div class="df-node-title">Apify Scraper</div>
+          <div class="df-node-sub">Daily delta extraction</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-blue">
+          <div class="df-node-icon">🔔</div>
+          <div class="df-node-title">Webhook Trigger</div>
+          <div class="df-node-sub">HTTP POST on completion</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-blue">
+          <div class="df-node-icon">🧹</div>
+          <div class="df-node-title">Normalization</div>
+          <div class="df-node-sub">12-field isolation + PII guard</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗄️</div>
+          <div class="df-node-title">PostgreSQL</div>
+          <div class="df-node-sub">Raw reviews stored</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 2: BASELINE + DECOMPOSITION -->
+  <div class="df-section-bg">
+    <div class="df-layer-title">Layer 2 — Statistics &amp; Decomposition</div>
+    <div class="df-row">
+      <div class="df-row-nodes">
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗄️</div>
+          <div class="df-node-title">Raw Reviews DB</div>
+          <div class="df-node-sub">PostgreSQL source</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+        <!-- Fork into two parallel paths -->
+        <div style="display:flex; flex-direction:column; gap:8px; flex:2">
+          <div style="display:flex; align-items:center; gap:0">
+            <div class="df-node-sm accent-gold" style="flex:1">
+              <div class="df-node-icon">📊</div>
+              <div class="df-node-title">Baseline Stats</div>
+              <div class="df-node-sub">Pandas · deterministic</div>
+            </div>
+            <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="df-node-sm accent-gold" style="flex:1">
+              <div class="df-node-icon">📈</div>
+              <div class="df-node-title">Dashboard Layer</div>
+              <div class="df-node-sub">Ratings · volumes · trends</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0">
+            <div class="df-node-sm accent-red" style="flex:1">
+              <div class="df-node-icon">🤖</div>
+              <div class="df-node-title">Claude Opus 4.6</div>
+              <div class="df-node-sub">Temp=0 · atomic decomp</div>
+            </div>
+            <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="df-node-sm accent-red" style="flex:1">
+              <div class="df-node-icon">⚛️</div>
+              <div class="df-node-title">Atomic Items</div>
+              <div class="df-node-sub">1 topic per row · no fabrication</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 3: CONSENSUS -->
+  <div class="df-section-bg">
+    <div class="df-layer-title">Layer 3 — Multi-Agent Consensus (Stage 4)</div>
+    <div class="df-row">
+      <div class="df-row-nodes">
+        <div class="df-node-sm accent-red">
+          <div class="df-node-icon">⚛️</div>
+          <div class="df-node-title">Atomic Items</div>
+          <div class="df-node-sub">All reviews decomposed</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+
+        <!-- 4 parallel models -->
+        <div style="display:flex; flex-direction:column; gap:6px; flex:2">
+          <div style="display:flex; gap:6px;">
+            <div class="df-node-sm accent-red" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">🤖</div>
+              <div class="df-node-title">Claude Opus 4.6</div>
+            </div>
+            <div class="df-node-sm accent-blue" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">💬</div>
+              <div class="df-node-title">GPT-5.2</div>
+            </div>
+            <div class="df-node-sm accent-gold" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">💎</div>
+              <div class="df-node-title">Gemini 3 Pro</div>
+            </div>
+            <div class="df-node-sm accent-purple" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">🔍</div>
+              <div class="df-node-title">Perplexity Sonar</div>
+            </div>
+          </div>
+          <div style="text-align:center; font-size:0.7rem; color:var(--muted); padding: 2px 0;">↓ Each proposes 10 strengths + 10 weaknesses independently ↓</div>
+        </div>
+
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗳️</div>
+          <div class="df-node-title">Majority Vote</div>
+          <div class="df-node-sub">3/4 agreement required · 20 categories validated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 4: MAPPING + STORAGE -->
+  <div class="df-section-bg">
+    <div class="df-layer-title">Layer 4 — Semantic Mapping &amp; Storage (Stage 5)</div>
+    <div class="df-row">
+      <div class="df-row-nodes">
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗳️</div>
+          <div class="df-node-title">20 Consensus Categories</div>
+          <div class="df-node-sub">Validated strengths &amp; weaknesses</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div style="display:flex; flex-direction:column; gap:6px; flex:2">
+          <div style="display:flex; align-items:center; gap:0;">
+            <div class="df-node-sm accent-blue" style="flex:1">
+              <div class="df-node-icon">🎯</div>
+              <div class="df-node-title">LLM Classifier</div>
+              <div class="df-node-sub">Maps each atomic item → category</div>
+            </div>
+            <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="df-node-sm accent-blue" style="flex:1">
+              <div class="df-node-icon">📐</div>
+              <div class="df-node-title">Logprob Confidence</div>
+              <div class="df-node-sub">Calibrated 0–1 · threshold 0.85</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <div class="df-node-sm accent-green" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">✅</div>
+              <div class="df-node-title">≥0.85 → Category</div>
+            </div>
+            <div class="df-node-sm accent-gold" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">📁</div>
+              <div class="df-node-title">&lt;0.85 → OTHER</div>
+            </div>
+            <div class="df-node-sm" style="flex:1; padding:10px 6px">
+              <div class="df-node-icon" style="font-size:1.1rem">🗑️</div>
+              <div class="df-node-title">→ IRRELEVANT</div>
+            </div>
+          </div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗄️</div>
+          <div class="df-node-title">PostgreSQL + pgvector</div>
+          <div class="df-node-sub">Embeddings + relational data colocated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER 5: ANALYTICS + OUTPUT -->
+  <div class="df-section-bg">
+    <div class="df-layer-title">Layer 5 — Analytics &amp; Actionable Output (Stages 6–7)</div>
+    <div class="df-row">
+      <div class="df-row-nodes">
+        <div class="df-node-sm accent-green">
+          <div class="df-node-icon">🗄️</div>
+          <div class="df-node-title">Mapped Items DB</div>
+          <div class="df-node-sub">Filtered by checkoutDate</div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div style="display:flex; flex-direction:column; gap:6px; flex:2">
+          <div style="display:flex; align-items:center; gap:0;">
+            <div class="df-node-sm accent-gold" style="flex:1">
+              <div class="df-node-icon">📆</div>
+              <div class="df-node-title">Temporal Aggregation</div>
+              <div class="df-node-sub">MoM delta · % share · avg rating</div>
+            </div>
+            <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="df-node-sm accent-gold" style="flex:1">
+              <div class="df-node-icon">📊</div>
+              <div class="df-node-title">Stats Dashboard</div>
+              <div class="df-node-sub">Freemium tier · Next.js UI</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0;">
+            <div class="df-node-sm accent-red" style="flex:1">
+              <div class="df-node-icon">💬</div>
+              <div class="df-node-title">GPT-5.2 Synthesis</div>
+              <div class="df-node-sub">Root-cause analysis prompt</div>
+            </div>
+            <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div class="df-node-sm accent-red" style="flex:1">
+              <div class="df-node-icon">🎯</div>
+              <div class="df-node-title">Actionable Directives</div>
+              <div class="df-node-sub">Premium tier · specific &amp; operational</div>
+            </div>
+          </div>
+        </div>
+        <div class="df-h-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="df-node-sm accent-purple">
+          <div class="df-node-icon">🏨</div>
+          <div class="df-node-title">Hotel Manager</div>
+          <div class="df-node-sub">Operational decisions made</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="df-legend">
+    <div class="df-legend-item"><div class="df-legend-dot" style="background:#dbeafe; border:1.5px solid rgba(42,82,152,0.3)"></div> Ingestion &amp; Storage</div>
+    <div class="df-legend-item"><div class="df-legend-dot" style="background:#fee2e8; border:1.5px solid rgba(208,66,95,0.35)"></div> AI Processing</div>
+    <div class="df-legend-item"><div class="df-legend-dot" style="background:#fef9c3; border:1.5px solid rgba(224,140,0,0.35)"></div> Analytics &amp; Statistics</div>
+    <div class="df-legend-item"><div class="df-legend-dot" style="background:#dcfce7; border:1.5px solid rgba(22,163,74,0.3)"></div> Validated Output / Database</div>
+    <div class="df-legend-item"><div class="df-legend-dot" style="background:#f3e8ff; border:1.5px solid rgba(124,58,237,0.3)"></div> End User</div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="section-label">End-to-End Flow</div>
+  <h2>The 7-Stage Pipeline</h2>
+  <p class="section-sub">Every stage is isolated, testable, and purpose-built — from raw internet data to prescriptive operational insights.</p>
+
+  <div class="pipeline-grid">
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 01</div>
+      <h3>Data Ingestion & Normalization</h3>
+      <p>Automated daily delta scraping of Booking.com reviews via Apify. Strict field isolation — only retaining the 12 required columns. Webhook-triggered ingestion on every completed run.</p>
+      <span class="tech-tag">Apify · Webhooks · PostgreSQL</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 02</div>
+      <h3>Baseline Statistics</h3>
+      <p>Fully deterministic computation of review volumes, rating distributions (average & median), and cross-tabulations by traveler type, room, and location. Zero AI involvement — pure mathematical truth.</p>
+      <span class="tech-tag">Python · Pandas · NumPy</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 03</div>
+      <h3>Atomic Decomposition</h3>
+      <p>Dense multi-topic reviews are broken down into single-issue units. No fabrication, no translation, no inference. Each atomic item maps to exactly one operational observation.</p>
+      <span class="tech-tag">Claude Opus 4.6 · Temperature 0</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 04</div>
+      <h3>Multi-Agent Consensus</h3>
+      <p>Four independent frontier models each propose 10 positive and 10 negative categories. A majority-voting algorithm validates only categories appearing in 3 out of 4 models.</p>
+      <span class="tech-tag">GPT-5.2 · Claude Opus 4.6 · Gemini 3 Pro · Perplexity Sonar</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 05</div>
+      <h3>Semantic Mapping & Confidence</h3>
+      <p>Every atomic item is mapped to a validated consensus category. Logprob-based confidence scoring with calibration rejects low-confidence mappings — protecting data integrity.</p>
+      <span class="tech-tag">Calibrated LLM · Logprobs · pgvector</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 06</div>
+      <h3>Temporal Tracking</h3>
+      <p>Category-level statistics filtered strictly by checkout date. Month-over-month delta calculations reveal whether performance is improving or deteriorating over time.</p>
+      <span class="tech-tag">PostgreSQL · SQL Aggregations</span>
+    </div>
+    <div class="pipeline-card">
+      <div class="stage-num">Stage 07</div>
+      <h3>Actionable Insights</h3>
+      <p>A high-capacity synthesis model receives aggregated category text and statistics, producing root-cause directives — not generic summaries. e.g., "Staffing deficit at 15:00–18:00 on Fridays."</p>
+      <span class="tech-tag">GPT-5.2 · Prompt Engineering</span>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- DECISIONS -->
+<section id="decisions">
+  <div class="section-label">Why We Chose What We Chose</div>
+  <h2>Key Architectural Decisions</h2>
+  <p class="section-sub">Each decision is grounded in empirical benchmarks, cost analysis, and the specific constraints of this system.</p>
+
+  <div class="decisions-list">
+
+    <div class="decision-card">
+      <div class="decision-icon">🧠</div>
+      <div class="decision-body">
+        <h3>Claude Opus 4.6 for Atomic Decomposition</h3>
+        <p>The decomposition stage demands strict instruction adherence — no fabrication, no merging of different topics, precise JSON structure. Claude Opus 4.6 leads all frontier models on structured extraction accuracy, scoring 80.9% on SWE-bench Verified vs GPT-5.2's strong but lower benchmark. Its 200k context window processes large review batches without truncation. Temperature is hard-locked at 0 to enforce full determinism: identical input always produces identical output.</p>
+        <span class="decision-outcome">✓ Highest structured output accuracy · 200k context · Full determinism</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">🗳️</div>
+      <div class="decision-body">
+        <h3>Majority Voting over Debate for Consensus</h3>
+        <p>Debate-based multi-agent architectures are expensive (multiple sequential API calls per round), slow, and susceptible to one persuasive model dominating the others — creating shared bias rather than eliminating it. Majority voting runs all 4 models in parallel, independently, with zero cross-contamination. Research confirms that voting-based ensembles match or exceed debate-based architectures for discrete classification tasks at a fraction of the cost.</p>
+        <span class="decision-outcome">✓ Parallel execution · No dominance bias · Lower cost</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">🗄️</div>
+      <div class="decision-body">
+        <h3>PostgreSQL + pgvector over Dedicated Vector DB</h3>
+        <p>Dedicated vector databases (Pinecone, Qdrant, Weaviate) require a two-step retrieval: query vectors → get UUIDs → query relational DB for metadata. This adds network hops, synchronization pipelines, and operational complexity. PostgreSQL with pgvector colocates embeddings alongside relational data, enabling hybrid search in a single SQL JOIN. DiskANN/HNSW indexing delivers 28× lower p95 latency and 16× higher throughput vs Pinecone's s1 — at 25% of the cost.</p>
+        <span class="decision-outcome">✓ Single datastore · 28× lower latency · 75% cost reduction</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">☁️</div>
+      <div class="decision-body">
+        <h3>AWS (SQS + Fargate) over Vercel</h3>
+        <p>Vercel excels at serving static assets and lightweight API routes — but this pipeline involves long-running async processes: scraping, multi-model LLM calls, vector queries. Vercel's serverless functions have strict timeout limits and pricing that penalizes sustained compute. AWS SQS decouples tasks so LLM rate limits don't drop requests. Fargate containers auto-scale based on queue depth — processing fast under load, scaling to near-zero when idle, keeping infrastructure costs within $50–$400/month.</p>
+        <span class="decision-outcome">✓ No timeout constraints · Queue-based resilience · Scale-to-zero economics</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">⚡</div>
+      <div class="decision-body">
+        <h3>Prompt Caching for AI Cost Reduction</h3>
+        <p>The decomposition rules (instruction set, output schema, constraint examples) are long, detailed, and never change between review requests. Without caching, they consume full token bandwidth on every API call. Anthropic's ephemeral caching processes the static system prompt once and stores it for subsequent calls — only the new review text incurs fresh compute cost. Result: ~50% token cost reduction and significantly lower time-to-first-token across thousands of reviews.</p>
+        <span class="decision-outcome">✓ ~50% token cost reduction · Faster TTFT · No logic changes required</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">📊</div>
+      <div class="decision-body">
+        <h3>Logprob Confidence Thresholds for Classification</h3>
+        <p>LLMs are overconfident by default — they produce incorrect classifications with absolute linguistic certainty. Asking a model to self-rate its confidence yields unreliable, hallucinated scores. Token-level log probabilities (logprobs) provide a mathematically grounded uncertainty metric derived directly from the model's output distribution. These are then calibrated via Isotonic Regression to a 0–1 scale. Any mapping below the 0.85 threshold defaults to "OTHER" — keeping statistical tracking matrices clean.</p>
+        <span class="decision-outcome">✓ Mathematically grounded confidence · Calibrated thresholds · Data integrity</span>
+      </div>
+    </div>
+
+    <div class="decision-card">
+      <div class="decision-icon">🔄</div>
+      <div class="decision-body">
+        <h3>Delta Scraping for Ingestion Efficiency</h3>
+        <p>Scraping the full review history daily is wasteful — the vast majority of data already exists in the database. By storing the timestamp and ID of the last processed review, the Apify actor is parameterized to fetch only net-new records. This minimizes API consumption and Apify credit usage. A webhook fires automatically on run completion, triggering downstream processing with zero manual intervention.</p>
+        <span class="decision-outcome">✓ Minimal API consumption · Fully automated · Prevents duplicate processing</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- COMPARISONS -->
+<section id="comparisons">
+  <div class="section-label">Data-Driven Choices</div>
+  <h2>Head-to-Head Comparisons</h2>
+  <p class="section-sub">Every major decision is backed by benchmarks, not preferences.</p>
+
+  <h3 style="font-size:1rem; color:var(--muted); margin-bottom:16px; margin-top:40px;">Foundation Model Selection (Stage 3)</h3>
+  <div class="comp-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Claude Opus 4.6 ✓</th>
+          <th>GPT-5.2</th>
+          <th>Gemini 3 Pro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>JSON Extraction Adherence</td><td><span class="badge-good">Industry Leading</span></td><td><span class="badge-mid">High</span></td><td><span class="badge-bad">Moderate</span></td></tr>
+        <tr><td>Context Window</td><td><span class="badge-good">200,000 tokens</span></td><td><span class="badge-mid">128,000 tokens</span></td><td><span class="badge-mid">Up to 2M tokens</span></td></tr>
+        <tr><td>Graduate Reasoning (GPQA)</td><td><span class="badge-good">~59.4%</span></td><td><span class="badge-mid">~53.6%</span></td><td><span class="badge-mid">Competitive</span></td></tr>
+        <tr><td>Avg. Time to First Token</td><td><span class="badge-mid">1.23s</span></td><td><span class="badge-good">0.56s</span></td><td><span class="badge-bad">Variable</span></td></tr>
+        <tr><td>Instruction Adherence</td><td><span class="badge-good">Superior</span></td><td><span class="badge-mid">Good</span></td><td><span class="badge-mid">Good</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:1rem; color:var(--muted); margin-bottom:16px; margin-top:48px;">Consensus Mechanism (Stage 4)</h3>
+  <div class="comp-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Majority Voting ✓</th>
+          <th>Iterative Debate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Computational Cost</td><td><span class="badge-good">Moderate (1 call/agent)</span></td><td><span class="badge-bad">Very High (N calls/round)</span></td></tr>
+        <tr><td>Latency Profile</td><td><span class="badge-good">Low (parallel)</span></td><td><span class="badge-bad">High (sequential)</span></td></tr>
+        <tr><td>Resistance to Model Dominance</td><td><span class="badge-good">High</span></td><td><span class="badge-bad">Low</span></td></tr>
+        <tr><td>Output Quality</td><td><span class="badge-good">Comparable</span></td><td><span class="badge-mid">Comparable</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:1rem; color:var(--muted); margin-bottom:16px; margin-top:48px;">Vector Storage (Stage 5)</h3>
+  <div class="comp-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>PostgreSQL + pgvector ✓</th>
+          <th>Pinecone (Dedicated)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>p95 Query Latency (50M vectors)</td><td><span class="badge-good">28× lower</span></td><td><span class="badge-bad">Baseline</span></td></tr>
+        <tr><td>Query Throughput</td><td><span class="badge-good">16× higher</span></td><td><span class="badge-bad">Baseline</span></td></tr>
+        <tr><td>Monthly Cost</td><td><span class="badge-good">~25% of Pinecone</span></td><td><span class="badge-bad">Premium pricing</span></td></tr>
+        <tr><td>Metadata Filtering</td><td><span class="badge-good">Native SQL JOIN</span></td><td><span class="badge-bad">Two-stage sync required</span></td></tr>
+        <tr><td>Operational Complexity</td><td><span class="badge-good">Low (unified)</span></td><td><span class="badge-bad">High (fragmented)</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- BUDGET -->
+<section id="budget">
+  <div class="section-label">Financial Discipline</div>
+  <h2>Monthly Budget Breakdown</h2>
+  <p class="section-sub">Every architectural decision was stress-tested against cost. The system is designed to stay within budget at scale.</p>
+
+  <div class="budget-grid">
+    <div class="budget-card">
+      <div class="budget-amount">$9K–$10K</div>
+      <div class="budget-label">Development Team</div>
+      <div class="budget-note">Unified DB reduces DevOps overhead</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-amount">$20–$500</div>
+      <div class="budget-label">Data Scraping</div>
+      <div class="budget-note">Delta scraping minimizes Apify API hits</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-amount">$50–$2K</div>
+      <div class="budget-label">AI Foundation Models</div>
+      <div class="budget-note">Prompt caching cuts cost ~50%</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-amount">$0–$300</div>
+      <div class="budget-label">Vector Storage</div>
+      <div class="budget-note">pgvector eliminates specialized DB licensing</div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-amount">$50–$400</div>
+      <div class="budget-label">Cloud Infrastructure</div>
+      <div class="budget-note">SQS + Fargate auto-scale to zero</div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="section-label">Technology</div>
+  <h2>Full Tech Stack</h2>
+  <p class="section-sub">A carefully selected set of proven, production-grade technologies — no experimental dependencies.</p>
+
+  <div class="stack-grid">
+    <div class="stack-item">
+      <div class="stack-logo">🤖</div>
+      <div class="stack-name">Claude Opus 4.6</div>
+      <div class="stack-role">Atomic Decomposition</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🧩</div>
+      <div class="stack-name">GPT-5.2</div>
+      <div class="stack-role">Insights Synthesis</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">💎</div>
+      <div class="stack-name">Gemini 3 Pro</div>
+      <div class="stack-role">Consensus Voting</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🔍</div>
+      <div class="stack-name">Perplexity Sonar</div>
+      <div class="stack-role">Consensus Voting</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🗄️</div>
+      <div class="stack-name">PostgreSQL + pgvector</div>
+      <div class="stack-role">Unified Data Store</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🕷️</div>
+      <div class="stack-name">Apify</div>
+      <div class="stack-role">Review Scraping</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">📬</div>
+      <div class="stack-name">Amazon SQS</div>
+      <div class="stack-role">Task Queuing</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🐳</div>
+      <div class="stack-name">AWS Fargate</div>
+      <div class="stack-role">Containerized Workers</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">⚖️</div>
+      <div class="stack-name">AWS ALB</div>
+      <div class="stack-role">Traffic Routing</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🐍</div>
+      <div class="stack-name">Python / Pandas</div>
+      <div class="stack-role">Baseline Statistics</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">⚡</div>
+      <div class="stack-name">Next.js</div>
+      <div class="stack-role">Frontend Dashboard</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-logo">🔐</div>
+      <div class="stack-name">Amazon RDS</div>
+      <div class="stack-role">Managed PostgreSQL</div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-label">Delivery Plan</div>
+  <h2>Road to April 2026</h2>
+  <p class="section-sub">A phased delivery plan that de-risks execution and ships value early.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">Phase 1 · Now</div>
+      <div class="timeline-title">Architecture Sign-off & Environment Setup</div>
+      <div class="timeline-desc">Finalize all architectural decisions, provision AWS infrastructure, configure PostgreSQL with pgvector, and establish Apify integration with delta scraping logic.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Phase 2 · Mid Development</div>
+      <div class="timeline-title">Pipeline Stages 1–3: Ingestion → Decomposition</div>
+      <div class="timeline-desc">Build the full data ingestion flow, normalization layer, baseline statistics engine, and the atomic decomposition pipeline with Claude Opus 4.6 at temperature 0.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Phase 3 · Late Development</div>
+      <div class="timeline-title">Pipeline Stages 4–5: Consensus → Mapping</div>
+      <div class="timeline-desc">Implement the 4-model majority voting consensus engine, semantic mapping with logprob confidence thresholds, and calibrated classification storage in pgvector.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">Phase 4 · Pre-Launch</div>
+      <div class="timeline-title">Stages 6–7: Analytics → Actionable Insights + UI</div>
+      <div class="timeline-desc">Complete temporal aggregation layer, GPT-5.2 synthesis for root-cause insights, and connect all pipeline outputs to the Next.js dashboard with Freemium gating.</div>
+    </div>
+    <div class="timeline-item" style="padding-bottom:0">
+      <div class="timeline-date">April 2026 · Launch</div>
+      <div class="timeline-title">Production Deployment</div>
+      <div class="timeline-desc">Full production launch with Freemium and Premium tiers live, auto-scaling infrastructure active, and hotel onboarding flow enabled.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="section-label" style="margin-bottom:12px;">Ready to Build</div>
+  <h2>This Is the Right Path</h2>
+  <p>Every decision in this architecture is grounded in empirical data, budget reality, and the specific operational demands of this system. The stack is proven, the costs are controlled, and the delivery timeline is achievable.</p>
+  <a href="#pipeline" class="btn btn-primary">Back to the Pipeline</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">UPSTAR</span>
+  <span>Automated Hotel Review Analysis System · April 2026</span>
+  <span>Architectural Blueprint v1.0</span>
+</footer>
+
+</body>
+</html>
